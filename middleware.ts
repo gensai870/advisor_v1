@@ -1,8 +1,7 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from "@/lib/supabase-config";
-
-const PUBLIC_PATHS = ["/login", "/api/auth", "/auth/callback"];
+import { guestRedirectTarget } from "@/lib/admin-paths";
 
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request: { headers: request.headers } });
@@ -28,12 +27,10 @@ export async function middleware(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const isPublicPath = PUBLIC_PATHS.some((p) => request.nextUrl.pathname.startsWith(p));
-  const isRootPath = request.nextUrl.pathname === "/";
-
-  if (!user && !isPublicPath && !isRootPath) {
-    const redirectUrl = new URL("/login", request.url);
-    return NextResponse.redirect(redirectUrl);
+  // 未ログイン：会員用は /login へ、管理者ページ（/admin）は /admin/login へ
+  const target = user ? null : guestRedirectTarget(request.nextUrl.pathname);
+  if (target) {
+    return NextResponse.redirect(new URL(target, request.url));
   }
 
   return response;
