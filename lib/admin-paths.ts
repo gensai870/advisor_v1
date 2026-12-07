@@ -5,7 +5,7 @@
 export const ADMIN_LOGIN_PATH = "/admin/login";
 
 // ログインなしで開けるパス（前方一致）。/api/admin/* は、各ハンドラーで管理者かどうかを確認する。
-export const PUBLIC_PATHS = ["/login", "/api/auth", "/auth/callback", "/api/admin", ADMIN_LOGIN_PATH];
+export const PUBLIC_PATHS = ["/login", "/api/auth", "/auth/callback", "/api/admin", "/api/keepalive", ADMIN_LOGIN_PATH];
 
 export function isAdminArea(pathname: string): boolean {
   return pathname === "/admin" || pathname.startsWith("/admin/");
