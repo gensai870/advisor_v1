@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase-browser";
+
+const REMEMBER_KEY = "admin-login-email";
 
 // 管理者専用のログイン画面。会員用の画面とは、見た目を変えている（新規登録はない）。
 export default function AdminLoginPage() {
@@ -12,6 +14,19 @@ export default function AdminLoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [showPw, setShowPw] = useState(false);
+  const [remember, setRemember] = useState(false);
+
+  // 記憶したメールアドレスを入れる（パスワードは保存しない。ブラウザのパスワード保存を使う）
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(REMEMBER_KEY);
+      if (saved) {
+        setEmail(saved);
+        setRemember(true);
+      }
+    } catch {}
+  }, []);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -31,6 +46,10 @@ export default function AdminLoginPage() {
         setError("このアカウントには、管理者の権限がありません。");
         return;
       }
+      try {
+        if (remember) localStorage.setItem(REMEMBER_KEY, email.trim());
+        else localStorage.removeItem(REMEMBER_KEY);
+      } catch {}
       router.push("/admin/members");
       router.refresh();
     } catch {
@@ -65,14 +84,28 @@ export default function AdminLoginPage() {
           </label>
           <label className="block text-xs font-medium text-slate-600">
             パスワード
-            <input
-              type="password"
-              required
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none focus:border-slate-900"
-            />
+            <div className="relative mt-1">
+              <input
+                type={showPw ? "text" : "password"}
+                required
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 pr-16 text-sm text-slate-900 outline-none focus:border-slate-900"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPw((v) => !v)}
+                aria-pressed={showPw}
+                className="absolute inset-y-0 right-0 px-3 text-xs font-medium text-slate-500 hover:text-slate-900"
+              >
+                {showPw ? "隠す" : "表示"}
+              </button>
+            </div>
+          </label>
+          <label className="flex items-center gap-2 text-xs text-slate-600">
+            <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
+            メールアドレスを記憶する
           </label>
           {error && <p className="text-xs font-medium text-red-600">{error}</p>}
           <button
