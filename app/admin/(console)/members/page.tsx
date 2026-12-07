@@ -9,6 +9,13 @@ function fmt(iso: string) {
   return `${j.getUTCFullYear()}.${String(j.getUTCMonth() + 1).padStart(2, "0")}.${String(j.getUTCDate()).padStart(2, "0")}`;
 }
 
+function fmtTime(iso: string | null) {
+  if (!iso) return "—";
+  const j = new Date(new Date(iso).getTime() + 9 * 60 * 60 * 1000); // 日本時間
+  const p2 = (n: number) => String(n).padStart(2, "0");
+  return `${fmt(iso)} ${p2(j.getUTCHours())}:${p2(j.getUTCMinutes())}`;
+}
+
 export default async function AdminMembersPage() {
   // ログインは middleware.ts で必須。ここでは管理者かどうかを確認する。
   const { data } = await createClient().auth.getUser();
@@ -58,6 +65,7 @@ export default async function AdminMembersPage() {
                   <th className="p-2">メールアドレス</th>
                   <th className="p-2">担当者</th>
                   <th className="p-2">登録日</th>
+                  <th className="p-2">最終ログイン</th>
                   <th className="p-2">メール確認</th>
                 </tr>
               </thead>
@@ -68,6 +76,7 @@ export default async function AdminMembersPage() {
                     <td className="p-2 break-all">{m.email ?? "—"}</td>
                     <td className="p-2">{m.contactName ?? "—"}</td>
                     <td className="p-2 whitespace-nowrap">{fmt(m.createdAt)}</td>
+                    <td className="p-2 whitespace-nowrap">{fmtTime(m.lastSignInAt)}</td>
                     <td className="p-2">{m.confirmed ? "済" : "未"}</td>
                   </tr>
                 ))}
@@ -75,6 +84,7 @@ export default async function AdminMembersPage() {
             </table>
           </div>
           <p className="text-xs text-slate-500">メールアドレス・担当者名を含む個人情報です。管理者以外には見せないでください。</p>
+          <p className="text-xs text-slate-500">最終ログインは、パスワードなどでログインした最後の日時です（ログインしたまま使い続けている間は、更新されません）。</p>
         </>
       )}
     </div>

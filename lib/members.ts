@@ -4,7 +4,7 @@ import { SUPABASE_URL } from "@/lib/supabase-config";
 /**
  * 会員数の集計（管理者向け）。
  * 会員＝Supabase の登録ユーザー。件数は auth.users から数える（service role キーが必要）。
- * 画面には「園名・メールアドレス・担当者名・登録日・メール確認済みか」を出す（管理者のみ。個人情報を含む）。
+ * 画面には「園名・メールアドレス・担当者名・登録日・最終ログイン・メール確認済みか」を出す（管理者のみ。個人情報を含む）。
  */
 
 export type Member = {
@@ -12,6 +12,7 @@ export type Member = {
   email: string | null;
   contactName: string | null;
   createdAt: string;
+  lastSignInAt: string | null;
   confirmed: boolean;
 };
 export type MemberSummary = { total: number; confirmed: number; members: Member[] };
@@ -33,6 +34,7 @@ type RawUser = {
   email_confirmed_at?: string | null;
   confirmed_at?: string | null;
   created_at: string;
+  last_sign_in_at?: string | null;
   user_metadata?: Record<string, any> | null;
 };
 
@@ -46,6 +48,7 @@ export function summarizeUsers(users: RawUser[]): MemberSummary {
         email: u.email ?? null,
         contactName: typeof contact === "string" && contact.trim() ? contact.trim() : null,
         createdAt: u.created_at,
+        lastSignInAt: u.last_sign_in_at ?? null,
         confirmed: Boolean(u.email_confirmed_at ?? u.confirmed_at),
       };
     })
