@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase-server";
+import PaidToggle from "@/components/PaidToggle";
 import { fetchMembers, isAdminEmail, NO_SERVICE_KEY, type MemberSummary } from "@/lib/members";
 
 export const dynamic = "force-dynamic";
@@ -47,7 +48,7 @@ export default async function AdminMembersPage() {
       {error && <p className="rounded-2xl bg-white p-6 text-sm text-slate-900 shadow-sm">{error}</p>}
       {summary && (
         <>
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-3 gap-4">
             <div className="rounded-xl border border-slate-200 bg-white p-6">
               <p className="text-xs font-semibold text-slate-500">登録数</p>
               <p className="mt-1 text-3xl font-bold text-slate-900">{summary.total}</p>
@@ -55,6 +56,10 @@ export default async function AdminMembersPage() {
             <div className="rounded-xl border border-slate-200 bg-white p-6">
               <p className="text-xs font-semibold text-slate-500">メール確認済み</p>
               <p className="mt-1 text-3xl font-bold text-slate-900">{summary.confirmed}</p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-white p-6">
+              <p className="text-xs font-semibold text-slate-500">決済済み</p>
+              <p className="mt-1 text-3xl font-bold text-slate-900">{summary.paid}</p>
             </div>
           </div>
           <div className="overflow-x-auto rounded-2xl bg-white p-4 shadow-sm">
@@ -66,6 +71,7 @@ export default async function AdminMembersPage() {
                   <th className="p-2">担当者</th>
                   <th className="p-2">登録日</th>
                   <th className="p-2">最終ログイン</th>
+                  <th className="p-2">決済</th>
                   <th className="p-2">メール確認</th>
                 </tr>
               </thead>
@@ -77,6 +83,7 @@ export default async function AdminMembersPage() {
                     <td className="p-2">{m.contactName ?? "—"}</td>
                     <td className="p-2 whitespace-nowrap">{fmt(m.createdAt)}</td>
                     <td className="p-2 whitespace-nowrap">{fmtTime(m.lastSignInAt)}</td>
+                    <td className="p-2"><PaidToggle id={m.id} paid={m.paid} /></td>
                     <td className="p-2">{m.confirmed ? "済" : "未"}</td>
                   </tr>
                 ))}

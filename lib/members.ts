@@ -4,10 +4,12 @@ import { SUPABASE_URL } from "@/lib/supabase-config";
 /**
  * 会員数の集計（管理者向け）。
  * 会員＝Supabase の登録ユーザー。件数は auth.users から数える（service role キーが必要）。
- * 画面には「園名・メールアドレス・担当者名・登録日・最終ログイン・メール確認済みか」を出す（管理者のみ。個人情報を含む）。
+ * 画面には「園名・メールアドレス・担当者名・登録日・最終ログイン・メール確認済みか・決済済みか（app_metadata.paid。本人は書き換えられない）」を出す（管理者のみ。個人情報を含む）。
  */
 
 export type Member = {
+  id: string;
+  paid: boolean;
   orgName: string;
   email: string | null;
   contactName: string | null;
@@ -15,7 +17,7 @@ export type Member = {
   lastSignInAt: string | null;
   confirmed: boolean;
 };
-export type MemberSummary = { total: number; confirmed: number; members: Member[] };
+export type MemberSummary = { total: number; confirmed: number; paid: number; members: Member[] };
 
 export const NO_SERVICE_KEY = "NO_SERVICE_KEY";
 
@@ -30,6 +32,8 @@ export function isAdminEmail(email: string | null | undefined, list: string | un
 }
 
 type RawUser = {
+  id?: string;
+  app_metadata?: Record<string, any> | null;
   email?: string | null;
   email_confirmed_at?: string | null;
   confirmed_at?: string | null;
@@ -44,6 +48,8 @@ export function summarizeUsers(users: RawUser[]): MemberSummary {
       const org = u.user_metadata?.organization_name;
       const contact = u.user_metadata?.contact_name;
       return {
+        id: u.id ?? "",
+        paid: u.app_metadata?.paid === true,
         orgName: typeof org === "string" && org.trim() ? org.trim() : "（園名なし）",
         email: u.email ?? null,
         contactName: typeof contact === "string" && contact.trim() ? contact.trim() : null,
@@ -53,7 +59,12 @@ export function summarizeUsers(users: RawUser[]): MemberSummary {
       };
     })
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  return { total: members.length, confirmed: members.filter((m) => m.confirmed).length, members };
+  return {
+    total: members.length,
+    confirmed: members.filter((m) => m.confirmed).length,
+    paid: members.filter((m) => m.paid).length,
+    members,
+  };
 }
 
 export async function fetchMembers(): Promise<MemberSummary> {
