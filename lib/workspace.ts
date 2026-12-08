@@ -22,14 +22,14 @@ export const LIMITS = {
   items: 200,
   files: 30,
   folders: 20,
-  instructionChars: 4000,
-  memoryChars: 500,
+  instructionChars: 20000, // 1項目の上限
+  memoryChars: 20000,
   titleChars: 80,
   fileTextChars: 60000, // 1ファイルから取り出す文字数の上限
   fileTotalChars: 600000, // 園全体のファイル文字数の上限
   uploadBytes: 4 * 1024 * 1024, // Vercel のリクエスト上限（約4.5MB）に収める
-  promptInstructionChars: 6000,
-  promptMemoryChars: 3000,
+  promptInstructionChars: 40000, // チャット1回に渡す指示の合計（20,000文字の項目が2つ入る）
+  promptMemoryChars: 10000,
   promptFileChars: 6000,
 };
 

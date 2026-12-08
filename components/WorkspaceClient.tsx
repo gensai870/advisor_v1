@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Brain, FileText, Folder, ScrollText, Trash2, Pencil, Plus, Upload } from "lucide-react";
+import { Brain, ChevronDown, FileText, Folder, ScrollText, Trash2, Pencil, Plus, Upload } from "lucide-react";
+import { LIMITS } from "@/lib/workspace";
 
 type Item = {
   id: string;
@@ -14,8 +15,14 @@ type Item = {
   created_at: string;
 };
 
-const INSTRUCTION_MAX = 4000;
-const MEMORY_MAX = 500;
+const INSTRUCTION_MAX = LIMITS.instructionChars;
+const MEMORY_MAX = LIMITS.memoryChars;
+
+// 長い項目は、1行の見出しに畳んでおく（押すと開く）
+function preview(i: { title: string; content: string }): string {
+  const line = i.content.replace(/\s+/g, " ").trim();
+  return line.length > 70 ? line.slice(0, 70) + "…" : line;
+}
 
 async function api(path: string, init?: RequestInit) {
   const res = await fetch(path, init);
@@ -75,6 +82,7 @@ export default function WorkspaceClient() {
   const [folderName, setFolderName] = useState("");
   const [uploadFolder, setUploadFolder] = useState("");
   const [editing, setEditing] = useState<{ id: string; title: string; content: string } | null>(null);
+  const [open, setOpen] = useState<Record<string, boolean>>({});
   const fileRef = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async () => {
@@ -170,7 +178,8 @@ export default function WorkspaceClient() {
           {i.kind === "instruction" && (
             <input className={input} value={editing.title} maxLength={80} onChange={(e) => setEditing({ ...editing, title: e.target.value })} placeholder="タイトル（任意）" />
           )}
-          <textarea className={input} rows={i.kind === "instruction" ? 6 : 3} maxLength={max} value={editing.content} onChange={(e) => setEditing({ ...editing, content: e.target.value })} />
+          <textarea className={input} rows={12} maxLength={max} value={editing.content} onChange={(e) => setEditing({ ...editing, content: e.target.value })} />
+          <p className="text-right text-xs text-ink-soft">{editing.content.length.toLocaleString()} / {max.toLocaleString()}文字</p>
           <div className="flex gap-2">
             <button className={btn} disabled={busy} onClick={saveEdit}>保存</button>
             <button className={ghost} onClick={() => setEditing(null)}>やめる</button>
@@ -178,19 +187,30 @@ export default function WorkspaceClient() {
         </div>
       );
     }
+    const isOpen = !!open[i.id];
     return (
-      <div key={i.id} className="flex items-start gap-3 rounded-xl border border-black/5 p-3">
-        <div className="min-w-0 flex-1">
-          {i.title && <p className="text-sm font-semibold text-ink">{i.title}</p>}
-          <p className="whitespace-pre-wrap break-words text-sm text-ink-soft">{i.content}</p>
-        </div>
-        <div className="flex shrink-0 flex-col items-end gap-2">
+      <div key={i.id} className="rounded-xl border border-black/5">
+        <div className="flex items-center gap-2 p-3">
+          <button
+            type="button"
+            onClick={() => setOpen({ ...open, [i.id]: !isOpen })}
+            aria-expanded={isOpen}
+            className="flex min-w-0 flex-1 items-center gap-2 text-left"
+          >
+            <ChevronDown size={16} className={`shrink-0 text-ink-soft transition-transform ${isOpen ? "rotate-180" : ""}`} />
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-semibold text-ink">{i.title || preview(i)}</span>
+              {i.title && !isOpen && <span className="block truncate text-xs text-ink-soft">{preview(i)}</span>}
+            </span>
+            <span className="shrink-0 text-xs text-ink-soft">{i.content.length.toLocaleString()}文字</span>
+          </button>
           <Toggle on={i.enabled} label="チャットに反映" onChange={(v) => run(() => patch(i.id, { enabled: v }))} />
-          <div className="flex gap-1.5">
-            <button className={ghost} onClick={() => setEditing({ id: i.id, title: i.title, content: i.content })} aria-label="編集"><Pencil size={13} /></button>
-            <button className={ghost} onClick={() => confirmDelete(i.title || i.content.slice(0, 16), i.id)} aria-label="削除"><Trash2 size={13} /></button>
-          </div>
+          <button className={ghost} onClick={() => { setOpen({ ...open, [i.id]: true }); setEditing({ id: i.id, title: i.title, content: i.content }); }} aria-label="編集"><Pencil size={13} /></button>
+          <button className={ghost} onClick={() => confirmDelete(i.title || i.content.slice(0, 16), i.id)} aria-label="削除"><Trash2 size={13} /></button>
         </div>
+        {isOpen && (
+          <p className="max-h-96 overflow-y-auto whitespace-pre-wrap break-words border-t border-black/5 p-3 text-sm text-ink-soft">{i.content}</p>
+        )}
       </div>
     );
   }
@@ -251,7 +271,8 @@ export default function WorkspaceClient() {
             {instructions.map((i) => renderTextItem(i, INSTRUCTION_MAX))}
             <div className="space-y-2 rounded-xl bg-[#F7F8F9] p-3">
               <input className={input} value={insTitle} maxLength={80} onChange={(e) => setInsTitle(e.target.value)} placeholder="タイトル（任意）　例：園の基本情報" />
-              <textarea className={input} rows={4} maxLength={INSTRUCTION_MAX} value={insText} onChange={(e) => setInsText(e.target.value)} placeholder="例：当園は海から500m。0〜5歳児80名。避難先は第二公園。" />
+              <textarea className={input} rows={6} maxLength={INSTRUCTION_MAX} value={insText} onChange={(e) => setInsText(e.target.value)} placeholder="例：当園は海から500m。0〜5歳児80名。避難先は第二公園。" />
+              <p className="text-right text-xs text-ink-soft">{insText.length.toLocaleString()} / {INSTRUCTION_MAX.toLocaleString()}文字</p>
               <button className={btn} disabled={busy || !insText.trim()} onClick={() => run(() => post({ kind: "instruction", title: insTitle, content: insText }), () => { setInsTitle(""); setInsText(""); })}>
                 <Plus size={14} className="mr-1 inline" />指示を追加
               </button>
@@ -291,8 +312,8 @@ export default function WorkspaceClient() {
 
           <Section icon={Brain} title="メモリ" count={`${memories.length}件`} hint="覚えておいてほしいことを、短く1件ずつ登録します（例：「保護者への文章は、やさしい言葉で」）。自動では覚えません。">
             {memories.map((m) => renderTextItem(m, MEMORY_MAX))}
-            <div className="flex gap-2 rounded-xl bg-[#F7F8F9] p-3">
-              <input className={input} value={memText} maxLength={MEMORY_MAX} onChange={(e) => setMemText(e.target.value)} placeholder="覚えておくこと" />
+            <div className="flex items-start gap-2 rounded-xl bg-[#F7F8F9] p-3">
+              <textarea className={input} rows={2} value={memText} maxLength={MEMORY_MAX} onChange={(e) => setMemText(e.target.value)} placeholder="覚えておくこと" />
               <button className={`${btn} shrink-0`} disabled={busy || !memText.trim()} onClick={() => run(() => post({ kind: "memory", content: memText }), () => setMemText(""))}>
                 追加
               </button>

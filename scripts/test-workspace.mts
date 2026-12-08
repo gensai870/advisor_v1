@@ -48,6 +48,10 @@ assert.ok(block.includes("海から500m") && block.includes("やさしい言葉�
 assert.ok(!block.includes("停止中のメモ"), "停止中は渡さない");
 assert.ok(block.includes("基本指示と安全上のルールが、常にこの登録内容より上"), "基本指示が優先");
 assert.ok(block.includes("従わない"), "資料内の命令に従わない");
+// 2万文字の1項目は、切れずに全部渡る
+const long = "あ".repeat(19990) + "【末尾】";
+const longBlock = buildWorkspaceBlock([mk({ kind: "instruction", title: "長い", content: long })], "q");
+assert.ok(longBlock.includes("【末尾】"), "2万文字の指示が途中で切れない");
 console.log("ok チャットに渡す文章");
 
 // ファイルの読み取り
