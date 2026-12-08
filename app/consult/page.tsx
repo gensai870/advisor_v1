@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
 import { ArrowUp, Heart, Plus } from "lucide-react";
 import AppShell from "@/components/AppShell";
+import { toPlainText } from "@/lib/plain-text";
 
 type Message = { role: "user" | "assistant"; content: string; quotaExceeded?: boolean };
 
@@ -108,7 +109,7 @@ export default function ConsultPage() {
                     m.role === "user" ? "bg-coral text-white" : "bg-white text-ink shadow-sm"
                   }`}
                 >
-                  {m.content}
+                  {m.role === "assistant" ? toPlainText(m.content) : m.content}
                   {m.quotaExceeded && (
                     <p className="mt-1 text-[11px] text-ink-soft">※追加のお支払いで上限をリセットできます。</p>
                   )}

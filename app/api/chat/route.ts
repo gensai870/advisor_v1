@@ -4,6 +4,7 @@ import { retrieve } from "@/lib/embeddings";
 import { isQuotaError, QUOTA_ERROR_CODE } from "@/lib/openai-errors";
 import { logChatToDrive } from "@/lib/drive-log";
 import { getWorkspaceBlock } from "@/lib/workspace-server";
+import { FORMAT_RULE } from "@/lib/plain-text";
 
 export const runtime = "nodejs";
 
@@ -101,7 +102,7 @@ export async function POST(req: NextRequest) {
       model: CHAT_MODEL,
       temperature: 0.2,
       messages: [
-        { role: "system", content: SYSTEM_PROMPT },
+        { role: "system", content: `${SYSTEM_PROMPT}\n\n${FORMAT_RULE}` },
         { role: "system", content: `参考情報:\n\n${contextText}` },
         ...(workspace ? [{ role: "system" as const, content: workspace }] : []),
         ...messages.map((m) => (m === lastUserMessage ? { ...m, content: norm.content } : m)),
