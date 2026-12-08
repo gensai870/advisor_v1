@@ -4,7 +4,8 @@ import { chatCreate } from "../lib/openai-chat.ts";
 
 assert.equal(resolveModel("gpt-6-luna"), "gpt-6-luna");
 assert.equal(resolveModel("evil-model"), DEFAULT_MODEL, "許可外は標準に戻す");
-assert.equal(resolveModel(undefined, "gpt-6.2-sol"), "gpt-6.2-sol");
+assert.equal(resolveModel("gpt-5.5-pro"), "gpt-5.5-pro");
+assert.equal(resolveModel("gpt-6.2-sol"), DEFAULT_MODEL, "6系はlunaのみ");
 
 const calls: any[] = [];
 const fake: any = { chat: { completions: { create: async (p: any) => {
