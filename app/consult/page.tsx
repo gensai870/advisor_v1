@@ -5,6 +5,7 @@ import type { KeyboardEvent } from "react";
 import { ArrowUp, Heart, Plus } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import { toPlainText } from "@/lib/plain-text";
+import ModelPicker, { getSelectedModel } from "@/components/ModelPicker";
 
 type Message = { role: "user" | "assistant"; content: string; quotaExceeded?: boolean };
 
@@ -55,7 +56,7 @@ export default function ConsultPage() {
       const res = await fetch("/api/consult", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: next.map(({ role, content }) => ({ role, content })) }),
+        body: JSON.stringify({ messages: next.map(({ role, content }) => ({ role, content })), model: getSelectedModel() }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -147,6 +148,7 @@ export default function ConsultPage() {
         </div>
 
         <div className="shrink-0 border-t border-black/5 bg-white p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:p-4">
+          <ModelPicker />
           <div className="mx-auto flex max-w-2xl items-end gap-2 rounded-2xl border border-black/10 p-2">
             <textarea
               value={input}

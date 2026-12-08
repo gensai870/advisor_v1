@@ -5,6 +5,7 @@ import type { KeyboardEvent } from "react";
 import { Plus, Paperclip, ArrowUp, MessagesSquare } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import { toPlainText } from "@/lib/plain-text";
+import ModelPicker, { getSelectedModel } from "@/components/ModelPicker";
 
 type Message = {
   role: "user" | "assistant";
@@ -76,7 +77,7 @@ export default function ChatGeneralPage() {
       const res = await fetch("/api/chat-general", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: next.map(({ role, content }) => ({ role, content })) }),
+        body: JSON.stringify({ messages: next.map(({ role, content }) => ({ role, content })), model: getSelectedModel() }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -187,6 +188,7 @@ export default function ChatGeneralPage() {
           </div>
 
           <div className="border-t border-black/5 bg-white p-4">
+            <ModelPicker />
             <div className="mx-auto flex max-w-2xl items-end gap-2 rounded-2xl border border-black/10 p-2">
               <button className="p-2 text-ink-soft">
                 <Paperclip size={18} />

@@ -5,6 +5,8 @@ import { isQuotaError, QUOTA_ERROR_CODE } from "@/lib/openai-errors";
 import { logChatToDrive } from "@/lib/drive-log";
 import { getWorkspaceBlock } from "@/lib/workspace-server";
 import { FORMAT_RULE } from "@/lib/plain-text";
+import { chatCreate } from "@/lib/openai-chat";
+import { resolveModel } from "@/lib/models";
 
 export const runtime = "nodejs";
 
@@ -76,8 +78,9 @@ export async function POST(req: NextRequest) {
     }
     const client = new OpenAI({ apiKey });
 
-    const { messages } = (await req.json()) as {
+    const { messages, model: reqModel } = (await req.json()) as {
       messages: { role: "user" | "assistant"; content: string }[];
+      model?: string;
     };
     if (!messages?.length) {
       return NextResponse.json({ error: "messages は必須です。" }, { status: 400 });
@@ -98,8 +101,8 @@ export async function POST(req: NextRequest) {
       .join("\n\n---\n\n");
 
     const workspace = await getWorkspaceBlock(lastUserMessage.content);
-    const completion = await client.chat.completions.create({
-      model: CHAT_MODEL,
+    const completion = await chatCreate(client, {
+      model: resolveModel(reqModel, CHAT_MODEL),
       temperature: 0.2,
       messages: [
         { role: "system", content: `${SYSTEM_PROMPT}\n\n${FORMAT_RULE}` },
