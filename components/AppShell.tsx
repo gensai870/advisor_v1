@@ -70,7 +70,7 @@ function NavLinks({ pathname, onNavigate }: { pathname: string; onNavigate?: () 
       </nav>
       <nav className="space-y-1 border-t border-black/5 pt-3">
         <Link
-          href="#"
+          href="/notices"
           onClick={onNavigate}
           className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-ink-soft hover:bg-black/5"
         >

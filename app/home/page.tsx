@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { BookOpen, FileText, Users, MessageCircle, ArrowRight } from "lucide-react";
 import AppShell from "@/components/AppShell";
+import { fetchPublishedAnnouncements } from "@/lib/announcements-server";
+import { fmtDate } from "@/lib/announcements";
+
+export const dynamic = "force-dynamic";
 
 const FEATURE_CARDS = [
   {
@@ -33,15 +37,10 @@ const FEATURE_CARDS = [
   },
 ];
 
-const NOTICES = [
-  { date: "2026.09.10", text: "新しい指導案テンプレートを追加しました" },
-  { date: "2026.09.05", text: "オンライン研修会のご案内" },
-  { date: "2026.08.28", text: "事例インタビューを公開しました" },
-];
-
 const POPULAR = ["避難のしかた（0〜2歳）", "地震のときの対応（園での備え）", "保護者への伝え方（おたより文例）"];
 
-export default function HomePage() {
+export default async function HomePage() {
+  const notices = await fetchPublishedAnnouncements(5);
   return (
     <AppShell>
       <div className="mx-auto max-w-6xl space-y-6 p-6">
@@ -79,15 +78,16 @@ export default function HomePage() {
           <div className="rounded-2xl bg-white p-5 shadow-sm">
             <div className="flex items-center justify-between">
               <p className="text-sm font-bold text-ink">お知らせ</p>
-              <Link href="#" className="text-xs text-coral">一覧を見る →</Link>
+              <Link href="/notices" className="text-xs text-coral">一覧を見る →</Link>
             </div>
             <ul className="mt-3 space-y-2">
-              {NOTICES.map((n) => (
-                <li key={n.text} className="flex gap-3 text-sm">
-                  <span className="shrink-0 text-xs text-ink-soft">{n.date}</span>
-                  <span className="text-ink">{n.text}</span>
+              {notices.map((n) => (
+                <li key={n.id} className="flex gap-3 text-sm">
+                  <span className="shrink-0 text-xs text-ink-soft">{fmtDate(n.published_at)}</span>
+                  <Link href="/notices" className="text-ink hover:underline">{n.title}</Link>
                 </li>
               ))}
+              {notices.length === 0 && <li className="text-sm text-ink-soft">お知らせはまだありません。</li>}
             </ul>
           </div>
           <div className="rounded-2xl bg-white p-5 shadow-sm">

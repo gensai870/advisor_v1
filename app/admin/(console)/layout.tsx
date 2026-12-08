@@ -10,6 +10,7 @@ export default function AdminConsoleLayout({ children }: { children: React.React
           <span className="text-sm font-bold">管理者ページ</span>
           <nav className="flex gap-4 text-sm text-slate-300">
             <Link href="/admin/members" className="hover:text-white">会員数</Link>
+            <Link href="/admin/announcements" className="hover:text-white">お知らせ</Link>
           </nav>
         </div>
         <div className="flex items-center gap-4 text-xs text-slate-300">
