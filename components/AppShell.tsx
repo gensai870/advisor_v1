@@ -23,6 +23,7 @@ import {
   ImagePlus,
   ClipboardList,
   MessagesSquare,
+  Database,
 } from "lucide-react";
 import Logo from "./Logo";
 import UsageIndicator from "./UsageIndicator";
@@ -43,6 +44,7 @@ const NAV_ITEMS = [
   { href: "/resources", label: "防災資料集", icon: Library },
   { href: "/column", label: "コラム", icon: Newspaper },
   { href: "/favorites", label: "お気に入り", icon: Star },
+  { href: "/workspace", label: "データ管理（園の情報）", icon: Database },
 ];
 
 function NavLinks({ pathname, onNavigate }: { pathname: string; onNavigate?: () => void }) {

@@ -4,6 +4,7 @@ import { SYSTEM_PROMPT } from "@/lib/knowledge.generated.js";
 import { respond } from "@/lib/respond.js";
 import { isQuotaError, QUOTA_ERROR_CODE } from "@/lib/openai-errors";
 import { logChatToDrive } from "@/lib/drive-log";
+import { getWorkspaceBlock } from "@/lib/workspace-server";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -35,11 +36,13 @@ export async function POST(req: NextRequest) {
 
   const client = new OpenAI({ apiKey });
   const model = process.env.OPENAI_MODEL || "gpt-4o-mini";
+  // その園が「データ管理」に登録した指示・メモ・資料（その園のチャットにだけ反映）
+  const workspace = await getWorkspaceBlock(messages[messages.length - 1].content);
 
   try {
     const { text, flags } = await respond({
       messages,
-      system: SYSTEM_PROMPT,
+      system: workspace ? `${SYSTEM_PROMPT}\n\n${workspace}` : SYSTEM_PROMPT,
       complete: async (msgs: any[], { temperature }: { temperature: number }) => {
         const r = await client.chat.completions.create({ model, messages: msgs, temperature });
         return r.choices[0]?.message?.content ?? "";

@@ -3,6 +3,7 @@ import OpenAI from "openai";
 import { retrieve } from "@/lib/embeddings";
 import { isQuotaError, QUOTA_ERROR_CODE } from "@/lib/openai-errors";
 import { logChatToDrive } from "@/lib/drive-log";
+import { getWorkspaceBlock } from "@/lib/workspace-server";
 
 export const runtime = "nodejs";
 
@@ -95,12 +96,14 @@ export async function POST(req: NextRequest) {
       )
       .join("\n\n---\n\n");
 
+    const workspace = await getWorkspaceBlock(lastUserMessage.content);
     const completion = await client.chat.completions.create({
       model: CHAT_MODEL,
       temperature: 0.2,
       messages: [
         { role: "system", content: SYSTEM_PROMPT },
         { role: "system", content: `参考情報:\n\n${contextText}` },
+        ...(workspace ? [{ role: "system" as const, content: workspace }] : []),
         ...messages.map((m) => (m === lastUserMessage ? { ...m, content: norm.content } : m)),
       ],
     });

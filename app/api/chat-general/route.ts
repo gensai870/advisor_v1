@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import OpenAI from "openai";
 import { isQuotaError, QUOTA_ERROR_CODE } from "@/lib/openai-errors";
 import { logChatToDrive } from "@/lib/drive-log";
+import { getWorkspaceBlock } from "@/lib/workspace-server";
 
 export const runtime = "nodejs";
 
@@ -34,10 +35,15 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "messages は必須です。" }, { status: 400 });
     }
 
+    const lastUser = [...messages].reverse().find((m) => m.role === "user");
+    const workspace = await getWorkspaceBlock(lastUser?.content ?? "");
     const completion = await client.chat.completions.create({
       model: CHAT_MODEL,
       temperature: 0.4,
-      messages: [{ role: "system", content: SYSTEM_PROMPT }, ...messages],
+      messages: [
+        { role: "system", content: workspace ? `${SYSTEM_PROMPT}\n\n${workspace}` : SYSTEM_PROMPT },
+        ...messages,
+      ],
     });
 
     const reply = completion.choices[0]?.message?.content ?? "";
