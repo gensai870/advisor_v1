@@ -97,7 +97,7 @@ function LoginPageInner() {
       <div className="flex flex-col items-center justify-center bg-gradient-to-b from-skyish to-mint px-6 py-10 text-center sm:px-10 md:min-h-screen md:py-16">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/logo.png"
+          src="/rita-logo.png"
           alt="乳幼児防災AIアドバイザー"
           width={461}
           height={800}
