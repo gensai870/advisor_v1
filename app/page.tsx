@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { BookOpen, FileText, Lightbulb, Users, MessageCircle, ArrowRight } from "lucide-react";
+import { BookOpen, FileText, Lightbulb, Users, ArrowRight } from "lucide-react";
 import Logo from "@/components/Logo";
+import RitaIcon from "@/components/RitaIcon";
 
 const NAV_ITEMS = ["ホーム", "サービス", "活用事例", "コラム", "お知らせ"];
 
@@ -9,7 +10,7 @@ const ICON_ROW = [
   { icon: FileText, label: "指導案・教材" },
   { icon: Lightbulb, label: "現場のヒント" },
   { icon: Users, label: "事例から学ぶ" },
-  { icon: MessageCircle, label: "なんでも相談チャット", href: "/consult" },
+  { icon: RitaIcon, label: "なんでも相談チャット", href: "/consult" },
 ];
 
 export default function LandingPage() {

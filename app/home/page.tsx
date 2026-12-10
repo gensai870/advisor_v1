@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { BookOpen, FileText, Users, MessageCircle, ArrowRight } from "lucide-react";
+import { BookOpen, FileText, Users, ArrowRight } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import { fetchPublishedAnnouncements } from "@/lib/announcements-server";
 import { fmtDate } from "@/lib/announcements";
+import RitaIcon from "@/components/RitaIcon";
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +31,7 @@ const FEATURE_CARDS = [
   },
   {
     href: "/chat",
-    icon: MessageCircle,
+    icon: RitaIcon,
     bg: "bg-lilac",
     title: "なんでも相談チャット",
     desc: "現場の悩みをAIに相談できます",

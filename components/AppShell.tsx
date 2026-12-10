@@ -22,18 +22,18 @@ import {
   X,
   ImagePlus,
   ClipboardList,
-  MessagesSquare,
   Database,
 } from "lucide-react";
 import Logo from "./Logo";
 import UsageIndicator from "./UsageIndicator";
 import { createClient } from "@/lib/supabase-browser";
 import OrgNameSlot from "./OrgNameSlot";
+import RitaIcon from "./RitaIcon";
 
 const NAV_ITEMS = [
   { href: "/home", label: "ホーム", icon: Home },
   { href: "/chat", label: "避難訓練2.0相談チャット", icon: MessageCircle },
-  { href: "/chat-general", label: "なんでも相談チャット（一般AI）", icon: MessagesSquare },
+  { href: "/chat-general", label: "なんでも相談チャット（一般AI）", icon: RitaIcon },
   { href: "/illustration", label: "防災イラスト作成", icon: ImagePlus },
   { href: "/training-plan", label: "避難訓練計画書AI", icon: ClipboardList },
   { href: "/basics", label: "防災の基礎知識", icon: BookOpen },
