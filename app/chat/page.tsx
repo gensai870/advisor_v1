@@ -2,10 +2,11 @@
 
 import { useRef, useState } from "react";
 import type { KeyboardEvent } from "react";
-import { Plus, Paperclip, ArrowUp, Heart } from "lucide-react";
+import { Plus, Paperclip, ArrowUp } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import { toPlainText } from "@/lib/plain-text";
 import ModelPicker, { getSelectedModel } from "@/components/ModelPicker";
+import RitaAvatar from "@/components/RitaAvatar";
 
 type Message = {
   role: "user" | "assistant";
@@ -138,9 +139,7 @@ export default function ChatPage() {
               {displayMessages.map((m, i) => (
                 <div key={i} className={`flex gap-3 ${m.role === "user" ? "flex-row-reverse" : ""}`}>
                   {m.role === "assistant" && (
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-coral text-white">
-                      <Heart size={14} fill="white" strokeWidth={0} />
-                    </span>
+                    <RitaAvatar />
                   )}
                   <div
                     className={`max-w-[80%] whitespace-pre-wrap rounded-2xl px-4 py-3 text-sm ${
@@ -176,9 +175,7 @@ export default function ChatPage() {
 
               {loading && (
                 <div className="flex gap-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-coral text-white">
-                    <Heart size={14} fill="white" strokeWidth={0} />
-                  </span>
+                  <RitaAvatar />
                   <div className="rounded-2xl bg-white px-4 py-3 text-sm text-ink-soft shadow-sm">考え中…</div>
                 </div>
               )}
