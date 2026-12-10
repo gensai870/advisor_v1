@@ -1,15 +1,16 @@
-import { Heart } from "lucide-react";
-
+// 全ページ共通のロゴ（横長）。画像は public/logo.png
 export default function Logo({ subtitle = true }: { subtitle?: boolean }) {
   return (
-    <div className="flex items-center gap-2">
-      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-coral text-white shrink-0">
-        <Heart size={18} fill="white" strokeWidth={0} />
-      </span>
-      <div className="leading-tight">
-        <div className="font-bold text-ink text-[15px]">乳幼児防災AIアドバイザー</div>
-        {subtitle && <div className="text-[11px] text-ink-soft">子どものいのちと、育ちを守る。</div>}
-      </div>
+    <div className="flex flex-col gap-1">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/logo.png"
+        alt="乳幼児防災AIアドバイザー Rita"
+        width={881}
+        height={407}
+        className={subtitle ? "h-14 w-auto" : "h-10 w-auto"}
+      />
+      {subtitle && <div className="text-[11px] text-ink-soft">子どものいのちと、育ちを守る。</div>}
     </div>
   );
 }
