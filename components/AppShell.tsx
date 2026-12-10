@@ -8,7 +8,6 @@ import {
   Bell,
   ChevronDown,
   Home,
-  MessageCircle,
   BookOpen,
   FileText,
   Users,
@@ -32,7 +31,7 @@ import RitaIcon from "./RitaIcon";
 
 const NAV_ITEMS = [
   { href: "/home", label: "ホーム", icon: Home },
-  { href: "/chat", label: "避難訓練2.0相談チャット", icon: MessageCircle },
+  { href: "/chat", label: "避難訓練2.0相談チャット", icon: RitaIcon },
   { href: "/chat-general", label: "なんでも相談チャット（一般AI）", icon: RitaIcon },
   { href: "/illustration", label: "防災イラスト作成", icon: ImagePlus },
   { href: "/training-plan", label: "避難訓練計画書AI", icon: ClipboardList },
