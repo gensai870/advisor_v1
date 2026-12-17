@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { fetchMonthlyCostUSD } from "@/lib/openai-usage";
 
 export const runtime = "nodejs";
+// ビルド時の値で固定されないよう、毎回取得する
+export const dynamic = "force-dynamic";
 
 const DEFAULT_BUDGET_USD = 5;
 

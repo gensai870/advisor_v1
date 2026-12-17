@@ -30,7 +30,7 @@ const FEATURE_CARDS = [
     desc: "発達段階に応じた指導のヒント",
   },
   {
-    href: "/chat",
+    href: "/chat-general",
     icon: RitaIcon,
     bg: "bg-lilac",
     title: "なんでも相談チャット",
