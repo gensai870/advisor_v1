@@ -1,7 +1,7 @@
 // チャットで選べるAIモデル（OpenAI）。ここに無いモデル名は受け付けない。
 export const MODELS = [
   { id: "gpt-4o-mini", label: "gpt-4o-mini" },
-  { id: "gpt-6-luna", label: "gpt-6-luna（高速・低価格）" },
+  { id: "gpt-6-luna", label: "gpt-6-luna" },
   { id: "gpt-5.5", label: "gpt-5.5" },
   { id: "gpt-5.5-pro", label: "gpt-5.5-pro" },
 ] as const;
