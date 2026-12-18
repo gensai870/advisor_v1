@@ -20,7 +20,7 @@ function LoginPageInner() {
   const searchParams = useSearchParams();
   const supabase = createClient();
 
-  const [mode, setMode] = useState<"login" | "signup">("login");
+  const [mode, setMode] = useState<"login" | "signup" | "forgot">("login");
 
   useEffect(() => {
     if (searchParams.get("mode") === "signup") {
@@ -42,6 +42,21 @@ function LoginPageInner() {
     setError(null);
     setMessage(null);
     setLoading(true);
+
+    if (mode === "forgot") {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
+      });
+      setLoading(false);
+      if (error) {
+        setError("再設定メールを送信できませんでした。しばらくしてからもう一度お試しください。");
+        return;
+      }
+      setMessage(
+        "パスワード再設定のメールを送信しました。メール内のリンクから、新しいパスワードを設定してください。\n＊このメールを送信した端末・ブラウザで、リンクを開いてください。\n＊届かない場合は、迷惑メールフォルダもご確認ください。"
+      );
+      return;
+    }
 
     if (mode === "login") {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -133,11 +148,15 @@ function LoginPageInner() {
 
       <div className="flex items-center justify-center p-8">
         <form onSubmit={handleSubmit} className="w-full max-w-sm">
-          <h1 className="text-2xl font-bold text-ink">{mode === "login" ? "ログイン" : "新規登録"}</h1>
+          <h1 className="text-2xl font-bold text-ink">
+            {mode === "login" ? "ログイン" : mode === "signup" ? "新規登録" : "パスワードの再設定"}
+          </h1>
           <p className="mt-1 text-sm text-ink-soft">
             {mode === "login"
               ? "アカウントにログインしてサービスをご利用ください。"
-              : "メールアドレスとパスワードでアカウントを作成します。"}
+              : mode === "signup"
+                ? "メールアドレスとパスワードでアカウントを作成します。"
+                : "ご登録のメールアドレスに、再設定用のリンクを送ります。"}
           </p>
 
           {mode === "signup" && (
@@ -196,6 +215,8 @@ function LoginPageInner() {
             />
           </div>
 
+          {mode !== "forgot" && (
+            <>
           <label className="mt-4 block text-xs font-medium text-ink-soft">パスワード</label>
           <div className="mt-1 flex items-center gap-2 rounded-xl border border-black/10 px-3 py-2.5">
             <Lock size={16} className="text-ink-soft" />
@@ -217,6 +238,24 @@ function LoginPageInner() {
             </button>
           </div>
 
+              {mode === "login" && (
+                <div className="mt-2 text-right">
+                  <button
+                    type="button"
+                    className="text-xs text-coral"
+                    onClick={() => {
+                      setMode("forgot");
+                      setError(null);
+                      setMessage(null);
+                    }}
+                  >
+                    パスワードをお忘れの方
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+
           {error && <p className="mt-3 text-xs font-medium text-coral">{error}</p>}
           {message && <p className="mt-3 whitespace-pre-line text-xs font-medium text-emerald-600">{message}</p>}
 
@@ -226,7 +265,7 @@ function LoginPageInner() {
             className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-coral py-3 text-sm font-bold text-white hover:bg-coral-dark disabled:opacity-60"
           >
             {loading && <Loader2 size={16} className="animate-spin" />}
-            {mode === "login" ? "ログイン" : "アカウントを作成"}
+            {mode === "login" ? "ログイン" : mode === "signup" ? "アカウントを作成" : "再設定メールを送る"}
           </button>
 
           <p className="mt-6 text-center text-xs text-ink-soft">
@@ -243,6 +282,20 @@ function LoginPageInner() {
                   }}
                 >
                   新規登録はこちら
+                </button>
+              </>
+            ) : mode === "forgot" ? (
+              <>
+                <button
+                  type="button"
+                  className="text-coral"
+                  onClick={() => {
+                    setMode("login");
+                    setError(null);
+                    setMessage(null);
+                  }}
+                >
+                  ログインに戻る
                 </button>
               </>
             ) : (

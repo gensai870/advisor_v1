@@ -14,5 +14,7 @@ export async function GET(request: Request) {
     if (data?.user) createAccountFolderOnSignup(data.user);
   }
 
-  return NextResponse.redirect(`${origin}/home`);
+  // パスワード再設定リンクのときだけ、再設定画面へ（他のパスへは飛ばさない）
+  const next = searchParams.get("next") === "/reset-password" ? "/reset-password" : "/home";
+  return NextResponse.redirect(`${origin}${next}`);
 }
