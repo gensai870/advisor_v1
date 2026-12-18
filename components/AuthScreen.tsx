@@ -288,11 +288,7 @@ function AuthScreenInner({ page }: { page: "login" | "regist" }) {
                 <button
                   type="button"
                   className="text-coral"
-                  onClick={() => {
-                    setMode("signup");
-                    setError(null);
-                    setMessage(null);
-                  }}
+                  onClick={() => router.push("/regist")}
                 >
                   新規登録はこちら
                 </button>
