@@ -155,7 +155,7 @@ function AuthScreenInner({ page }: { page: "login" | "regist" }) {
 
       <div className="flex items-center justify-center p-8">
         {sent ? (
-          <div className="w-full max-w-sm space-y-4 text-base font-semibold leading-relaxed text-ink sm:text-lg">
+          <div className="w-full max-w-sm space-y-4 rounded-2xl bg-mint/60 p-6 text-base font-medium leading-relaxed text-emerald-800 sm:text-lg">
             <p>確認メールを送信しました。メール内のリンクからログインを完了してください。</p>
             <p>＊1時間以内にご確認をお願いします（1時間を過ぎた場合は、再度ご登録をお願いします）</p>
           </div>
