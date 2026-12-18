@@ -37,6 +37,8 @@ function AuthScreenInner({ page }: { page: "login" | "regist" }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  // 新規登録の確認メールを送ったあとは、入力内容を消して、案内だけを表示する
+  const [sent, setSent] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -101,9 +103,13 @@ function AuthScreenInner({ page }: { page: "login" | "regist" }) {
         router.push("/home");
         router.refresh();
       } else {
-        setMessage(
-          "確認メールを送信しました。メール内のリンクからログインを完了してください。\n＊1時間以内にご確認をお願いします（1時間を過ぎた場合は、再度ご登録をお願いします）"
-        );
+        setEmail("");
+        setPassword("");
+        setInviteCode("");
+        setOrgName("");
+        setContactName("");
+        setShowPassword(false);
+        setSent(true);
       }
     }
   }
@@ -148,6 +154,12 @@ function AuthScreenInner({ page }: { page: "login" | "regist" }) {
       </div>
 
       <div className="flex items-center justify-center p-8">
+        {sent ? (
+          <div className="w-full max-w-sm space-y-4 text-base font-semibold leading-relaxed text-ink sm:text-lg">
+            <p>確認メールを送信しました。メール内のリンクからログインを完了してください。</p>
+            <p>＊1時間以内にご確認をお願いします（1時間を過ぎた場合は、再度ご登録をお願いします）</p>
+          </div>
+        ) : (
         <form onSubmit={handleSubmit} className="w-full max-w-sm">
           <h1 className="text-2xl font-bold text-ink">
             {mode === "login" ? "ログイン" : mode === "signup" ? "新規登録" : "パスワードの再設定"}
@@ -321,6 +333,7 @@ function AuthScreenInner({ page }: { page: "login" | "regist" }) {
             )}
           </p>
         </form>
+        )}
       </div>
     </div>
   );
