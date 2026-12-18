@@ -1,5 +1,6 @@
 import { createClient } from "@/lib/supabase-server";
 import PaidToggle from "@/components/PaidToggle";
+import DeleteMemberButton from "@/components/DeleteMemberButton";
 import { fetchMembers, isAdminEmail, NO_SERVICE_KEY, type MemberSummary } from "@/lib/members";
 
 export const dynamic = "force-dynamic";
@@ -73,6 +74,7 @@ export default async function AdminMembersPage() {
                   <th className="p-2">最終ログイン</th>
                   <th className="p-2">決済</th>
                   <th className="p-2">メール確認</th>
+                  <th className="p-2">操作</th>
                 </tr>
               </thead>
               <tbody>
@@ -85,6 +87,9 @@ export default async function AdminMembersPage() {
                     <td className="p-2 whitespace-nowrap">{fmtTime(m.lastSignInAt)}</td>
                     <td className="p-2"><PaidToggle id={m.id} paid={m.paid} /></td>
                     <td className="p-2">{m.confirmed ? "済" : "未"}</td>
+                    <td className="p-2">
+                      {isAdminEmail(m.email) ? <span className="text-xs text-slate-400">管理者</span> : <DeleteMemberButton id={m.id} label={m.orgName || m.email || "この会員"} />}
+                    </td>
                   </tr>
                 ))}
               </tbody>
