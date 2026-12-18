@@ -169,7 +169,7 @@ function LoginPageInner() {
                   required
                   value={inviteCode}
                   onChange={(e) => setInviteCode(e.target.value)}
-                  placeholder="事務局から案内された招待コード"
+                  placeholder="招待コード"
                   className="w-full text-sm outline-none"
                 />
               </div>
