@@ -104,7 +104,7 @@ export default function MaterialsPage() {
 
   return (
     <AppShell>
-      <div className="flex h-[calc(100vh-64px)]">
+      <div className="flex h-[calc(100dvh-64px)]">
         <aside className="hidden w-64 shrink-0 flex-col border-r border-black/5 bg-white p-4 lg:flex">
           <button
             onClick={() => setMessages([])}
@@ -124,23 +124,23 @@ export default function MaterialsPage() {
           <a href="#" className="mt-2 text-xs text-coral">すべて見る →</a>
         </aside>
 
-        <div className="flex flex-1 flex-col">
-          <div className="border-b border-black/5 bg-white px-6 py-3">
+        <div className="flex min-w-0 flex-1 flex-col">
+          <div className="shrink-0 border-b border-black/5 bg-white px-3 py-3 sm:px-6">
             <p className="text-sm font-bold text-ink">指導案・教材チャット</p>
             <p className="text-[11px] text-ink-soft">
               避難訓練2.0 標準資料セット（Ver.1.0）に基づくチャットです。研修受講園向け
             </p>
           </div>
 
-          <div className="flex-1 overflow-y-auto px-6 py-5">
+          <div className="min-h-0 flex-1 overflow-y-auto px-2 py-3 sm:px-6 sm:py-5">
             <div className="mx-auto max-w-2xl space-y-4">
               {displayMessages.map((m, i) => (
-                <div key={i} className={`flex gap-3 ${m.role === "user" ? "flex-row-reverse" : ""}`}>
+                <div key={i} className={`flex gap-2 sm:gap-3 ${m.role === "user" ? "flex-row-reverse" : ""}`}>
                   {m.role === "assistant" && (
                     <RitaAvatar />
                   )}
                   <div
-                    className={`max-w-[80%] whitespace-pre-wrap rounded-2xl px-4 py-3 text-sm ${
+                    className={`min-w-0 max-w-[calc(100%-2.5rem)] whitespace-pre-wrap break-words rounded-2xl px-3 py-2.5 text-sm leading-relaxed sm:max-w-[80%] sm:px-4 sm:py-3 ${
                       m.role === "user" ? "bg-coral text-white" : "bg-white text-ink shadow-sm"
                     }`}
                   >
@@ -155,7 +155,7 @@ export default function MaterialsPage() {
               ))}
 
               {messages.length === 0 && (
-                <div className="ml-11">
+                <div className="sm:ml-11">
                   <p className="mb-2 text-xs font-semibold text-ink-soft">よくある相談例</p>
                   <div className="flex flex-wrap gap-2">
                     {SUGGESTIONS.map((s) => (
@@ -181,10 +181,10 @@ export default function MaterialsPage() {
             </div>
           </div>
 
-          <div className="border-t border-black/5 bg-white p-4">
+          <div className="shrink-0 border-t border-black/5 bg-white p-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:p-4">
             <ModelPicker />
             <div className="mx-auto flex max-w-2xl items-end gap-2 rounded-2xl border border-black/10 p-2">
-              <button className="p-2 text-ink-soft">
+              <button className="hidden p-2 text-ink-soft sm:block">
                 <Paperclip size={18} />
               </button>
               <textarea
@@ -193,9 +193,9 @@ export default function MaterialsPage() {
                 onKeyDown={handleTextareaKeyDown}
                 rows={1}
                 placeholder="相談してください…（Shift+Enterで改行、Enterを2回で送信）"
-                className="max-h-32 flex-1 resize-none bg-transparent py-2 text-sm outline-none"
+                className="max-h-32 min-w-0 flex-1 resize-none bg-transparent px-1 py-2 text-base outline-none sm:text-sm"
               />
-              <span className="pb-2 text-[11px] text-ink-soft">{input.length}/{MAX_LEN}</span>
+              <span className="hidden pb-2 text-[11px] text-ink-soft sm:inline">{input.length}/{MAX_LEN}</span>
               <button
                 onClick={() => send(input)}
                 disabled={loading || !input.trim()}
@@ -204,7 +204,7 @@ export default function MaterialsPage() {
                 <ArrowUp size={16} />
               </button>
             </div>
-            <p className="mx-auto mt-2 max-w-2xl text-center text-[11px] text-ink-soft">
+            <p className="mx-auto mt-2 max-w-2xl text-center text-[10px] leading-tight text-ink-soft sm:text-[11px]">
               ※AIの提案は、現場の観察と根拠で確かめてから使ってください。子どもの氏名や防犯上重要な情報は入力しないでください。
             </p>
           </div>
