@@ -4,8 +4,8 @@ import { Suspense, useState, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Eye, EyeOff, Mail, Lock, Loader2, KeyRound, Building2, User } from "lucide-react";
 import { createClient } from "@/lib/supabase-browser";
+import { checkInviteCode, isInviteRejected, normalizeInviteCode } from "@/lib/invite";
 
-const INVITE_CODE = "gensai_infants";
 
 // ログイン（/login）と新規登録（/regist）で共通の画面。page="regist" のときは新規登録から始まり、「ログインはこちら」は /login へ移動する。
 export default function AuthScreen({ page }: { page: "login" | "regist" }) {
@@ -75,9 +75,15 @@ function AuthScreenInner({ page }: { page: "login" | "regist" }) {
       router.push("/home");
       router.refresh();
     } else {
-      if (inviteCode.trim() !== INVITE_CODE) {
+      const code = normalizeInviteCode(inviteCode);
+      const check = await checkInviteCode(code);
+      if (check !== "ok") {
         setLoading(false);
-        setError("招待コードが正しくありません。");
+        setError(
+          check === "invalid"
+            ? "招待コードが正しくありません。"
+            : "ただいま新規登録を受け付けられません。しばらくしてからもう一度お試しください。"
+        );
         return;
       }
 
@@ -89,12 +95,14 @@ function AuthScreenInner({ page }: { page: "login" | "regist" }) {
           data: {
             organization_name: orgName.trim(),
             contact_name: contactName.trim(),
+            // Supabase 側のフック（Before User Created）が、この値で招待コードを確かめる
+            invite_code: code,
           },
         },
       });
       setLoading(false);
       if (error) {
-        setError(error.message);
+        setError(isInviteRejected(error.message) ? "招待コードが正しくありません。" : error.message);
         return;
       }
       if (data.session) {
