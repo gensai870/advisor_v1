@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase-server";
 import { isAdminEmail } from "@/lib/members";
 import { fetchDailyCostsUSD, type DailyCost } from "@/lib/openai-usage";
+import { OPENAI_CHARGES } from "@/lib/openai-charges";
 
 export const dynamic = "force-dynamic";
 
@@ -17,10 +18,10 @@ export default async function AdminUsagePage() {
   }
 
   const adminKey = process.env.OPENAI_ADMIN_API_KEY;
-  // 残高の目安：OpenAIの画面で見た残高(OPENAI_BALANCE_BASE_USD)から、その日(OPENAI_BALANCE_AS_OF=YYYY-MM-DD)以降の利用額を引く
-  const base = Number(process.env.OPENAI_BALANCE_BASE_USD);
-  const asOf = process.env.OPENAI_BALANCE_AS_OF;
-  const asOfOk = Number.isFinite(base) && !!asOf && /^\d{4}-\d{2}-\d{2}$/.test(asOf);
+  // 残額 = チャージ合計 − 最初のチャージ日以降の利用額（チャージの記録は lib/openai-charges.ts）
+  const charges = OPENAI_CHARGES;
+  const chargeTotal = charges.reduce((a, c) => a + c.usd, 0);
+  const firstChargeDate = charges.map((c) => c.date).sort()[0];
 
   let days: DailyCost[] = [];
   let error: string | null = null;
@@ -30,7 +31,7 @@ export default async function AdminUsagePage() {
     try {
       const now = new Date();
       const monthStart = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1) / 1000;
-      const from = asOfOk ? Math.min(monthStart, Date.parse(`${asOf}T00:00:00Z`) / 1000) : monthStart;
+      const from = firstChargeDate ? Math.min(monthStart, Date.parse(`${firstChargeDate}T00:00:00Z`) / 1000) : monthStart;
       days = await fetchDailyCostsUSD(adminKey, from);
     } catch (e: any) {
       console.error("[admin/usage]", e?.message ?? "error");
@@ -43,8 +44,8 @@ export default async function AdminUsagePage() {
   const sum = (f: (d: DailyCost) => boolean) => days.filter(f).reduce((a, d) => a + d.usd, 0);
   const monthTotal = sum((d) => d.date.startsWith(monthPrefix));
   const todayTotal = sum((d) => d.date === today);
-  const sinceAsOf = asOfOk ? sum((d) => d.date >= (asOf as string)) : 0;
-  const remaining = asOfOk ? base - sinceAsOf : null;
+  const usedTotal = firstChargeDate ? sum((d) => d.date >= firstChargeDate) : 0;
+  const remaining = charges.length > 0 ? chargeTotal - usedTotal : null;
   const recent = days.filter((d) => d.date.startsWith(monthPrefix)).slice().reverse();
 
   return (
@@ -55,23 +56,31 @@ export default async function AdminUsagePage() {
         <>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div className="rounded-xl border border-slate-200 bg-white p-6">
+              <p className="text-xs font-semibold text-slate-500">チャージ合計</p>
+              <p className="mt-1 text-3xl font-bold text-slate-900">{usd(chargeTotal)}</p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-white p-6">
+              <p className="text-xs font-semibold text-slate-500">利用額（累計）</p>
+              <p className="mt-1 text-3xl font-bold text-slate-900">{usd(usedTotal)}</p>
+            </div>
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-6">
+              <p className="text-xs font-semibold text-emerald-800">残額</p>
+              <p className="mt-1 text-3xl font-bold text-emerald-900">{remaining === null ? "—" : usd(remaining)}</p>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="rounded-xl border border-slate-200 bg-white p-4">
               <p className="text-xs font-semibold text-slate-500">今月の利用額</p>
-              <p className="mt-1 text-3xl font-bold text-slate-900">{usd(monthTotal)}</p>
+              <p className="mt-1 text-xl font-bold text-slate-900">{usd(monthTotal)}</p>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-6">
+            <div className="rounded-xl border border-slate-200 bg-white p-4">
               <p className="text-xs font-semibold text-slate-500">今日の利用額（UTC）</p>
-              <p className="mt-1 text-3xl font-bold text-slate-900">{usd(todayTotal)}</p>
-            </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-6">
-              <p className="text-xs font-semibold text-slate-500">残高の目安</p>
-              <p className="mt-1 text-3xl font-bold text-slate-900">{remaining === null ? "—" : usd(remaining)}</p>
+              <p className="mt-1 text-xl font-bold text-slate-900">{usd(todayTotal)}</p>
             </div>
           </div>
           <p className="text-xs leading-relaxed text-slate-500">
-            OpenAIは、残高そのものを取得するAPIを公開していません。残高の目安は、「OpenAIの画面で確認した残高」から「その日以降の利用額」を引いて計算します。
-            {asOfOk
-              ? `（基準：${asOf} 時点の残高 ${usd(base)}、それ以降の利用額 ${usd(sinceAsOf)}）`
-              : "表示するには、Vercelの環境変数に OPENAI_BALANCE_BASE_USD（確認した残高・ドル）と OPENAI_BALANCE_AS_OF（その日付・例 2026-12-20）を入れて、再デプロイしてください。"}
+            OpenAIは、残高を取得するAPIを公開していません。残額は「チャージ合計 − 最初のチャージ日（{firstChargeDate ?? "未登録"}）以降の利用額」で計算した目安です。
+            チャージの記録：{charges.map((c) => `${c.date} ${usd(c.usd)}`).join("、")}
           </p>
           <div className="overflow-x-auto rounded-2xl bg-white p-4 shadow-sm">
             <table className="w-full text-left text-sm text-slate-900">
