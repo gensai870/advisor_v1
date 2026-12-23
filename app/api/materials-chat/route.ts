@@ -8,6 +8,7 @@ import { getWorkspaceBlock } from "@/lib/workspace-server";
 import { FORMAT_RULE } from "@/lib/plain-text";
 import { chatCreate } from "@/lib/openai-chat";
 import { resolveModel } from "@/lib/models";
+import { withPoseRule } from "@/lib/pose-rule";
 
 export const runtime = "nodejs";
 
@@ -46,16 +47,18 @@ export async function POST(req: NextRequest) {
 
     const lastUser = [...messages].reverse().find((m) => m.role === "user");
     const workspace = await getWorkspaceBlock(lastUser?.content ?? "");
-    const completion = await chatCreate(client, {
-      model: resolveModel(reqModel, CHAT_MODEL),
-      temperature: 0.2,
-      messages: [
-        { role: "system", content: `${workspace ? `${SYSTEM_PROMPT}\n\n${workspace}` : SYSTEM_PROMPT}\n\n${FORMAT_RULE}` },
-        ...messages,
-      ],
-    });
+    const reply = await withPoseRule(messages, async (poseRule) => {
+      const completion = await chatCreate(client, {
+        model: resolveModel(reqModel, CHAT_MODEL),
+        temperature: 0.2,
+        messages: [
+          { role: "system", content: `${workspace ? `${SYSTEM_PROMPT}\n\n${workspace}` : SYSTEM_PROMPT}\n\n${FORMAT_RULE}\n\n${poseRule}` },
+          ...messages,
+        ],
+      });
 
-    const reply = completion.choices[0]?.message?.content ?? "";
+      return completion.choices[0]?.message?.content ?? "";
+    });
     logChatToDrive("materials-chat", messages, reply);
     return NextResponse.json({ reply });
   } catch (err: any) {

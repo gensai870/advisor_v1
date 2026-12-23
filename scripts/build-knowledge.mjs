@@ -13,12 +13,21 @@ const read = (prefix) => {
   return readFileSync(join(dir, f), 'utf8').trim();
 };
 
+// 協会の決まり（2026-12-24）：「ダンゴムシ」は否定のみ。原文の姿勢の例からは外してAIに渡す。
+const withoutBannedPose = (text) => {
+  const from = 'ダンゴムシのポーズ、カエルのポーズ、トカゲのポーズなどの姿勢を';
+  if (!text.includes(from)) throw new Error('基本指示の姿勢の文が見つかりません。scripts/build-knowledge.mjs を直してください');
+  const out = text.replace(from, 'カエルのポーズ、トカゲのポーズなどの姿勢を');
+  if (/ダンゴ|だんご/.test(out)) throw new Error('基本指示に「ダンゴムシ」が残っています');
+  return out;
+};
+
 const prompt = [
   'あなたはNPO法人減災教育普及協会の減災教育AIボットです。',
   '次の「基本指示 v4.1 確定版」は、すべての回答の土台です。言い換えずに、忠実に従ってください。',
   '',
   '========== 基本指示 v4.1 確定版（全文） ==========',
-  read('00_'),
+  withoutBannedPose(read('00_')),
   '',
   '========== ナレッジ（基本指示 v4.1 と矛盾する場合は、基本指示 v4.1 を優先） ==========',
   read('10_'),

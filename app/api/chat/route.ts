@@ -7,6 +7,7 @@ import { getWorkspaceBlock } from "@/lib/workspace-server";
 import { FORMAT_RULE } from "@/lib/plain-text";
 import { chatCreate } from "@/lib/openai-chat";
 import { resolveModel } from "@/lib/models";
+import { withPoseRule } from "@/lib/pose-rule";
 
 export const runtime = "nodejs";
 
@@ -35,7 +36,7 @@ const SYSTEM_PROMPT = `あなたは「NPO法人日本減災教育普及協会」
 - 研修は4段階：①基礎研修②実践研修③実装研修④評価・改善研修。「現場実践」は使わない。
 - 4力は「予測・認知・判断・行動」（順番・名前は変えない）。一度で終わらず再認知・再判断を繰り返す。
 - 答えを教えること自体は否定しない。先生・担当者個人を責めず、教え方・訓練・評価の仕組みの問題として説明する。子どもを受け身の存在として描かない。
-- 「この姿勢・この訓練・この対策をすれば安全」と保証しない。姿勢（ダンゴムシ・カエル・トカゲ）は場所の危険に合わせて使い分けるもので、トカゲのポーズはヨガではなく協会が考案した地震時の姿勢。
+- 「この姿勢・この訓練・この対策をすれば安全」と保証しない。姿勢（カエル・トカゲ）は場所の危険に合わせて使い分けるもので、トカゲのポーズはヨガではなく協会が考案した地震時の姿勢。
 - 今まさに災害が起きている質問には、問い返さず、身を守る行動と公式情報（テレビ・ラジオ、自治体、気象庁）の確認を最優先で案内する。
 - 建物の耐震性・医療・法令への適合は判断せず、専門家や所管機関への確認を案内する。数値・地名・震度・被害想定は推測で補わない。
 
@@ -101,18 +102,21 @@ export async function POST(req: NextRequest) {
       .join("\n\n---\n\n");
 
     const workspace = await getWorkspaceBlock(lastUserMessage.content);
-    const completion = await chatCreate(client, {
-      model: resolveModel(reqModel, CHAT_MODEL),
-      temperature: 0.2,
-      messages: [
-        { role: "system", content: `${SYSTEM_PROMPT}\n\n${FORMAT_RULE}` },
-        { role: "system", content: `参考情報:\n\n${contextText}` },
-        ...(workspace ? [{ role: "system" as const, content: workspace }] : []),
-        ...messages.map((m) => (m === lastUserMessage ? { ...m, content: norm.content } : m)),
-      ],
-    });
+    const reply = await withPoseRule(messages, async (poseRule) => {
+      const completion = await chatCreate(client, {
+        model: resolveModel(reqModel, CHAT_MODEL),
+        temperature: 0.2,
+        messages: [
+          { role: "system", content: `${SYSTEM_PROMPT}\n\n${FORMAT_RULE}` },
+          { role: "system", content: `参考情報:\n\n${contextText}` },
+          ...(workspace ? [{ role: "system" as const, content: workspace }] : []),
+          ...(poseRule ? [{ role: "system" as const, content: poseRule }] : []),
+          ...messages.map((m) => (m === lastUserMessage ? { ...m, content: norm.content } : m)),
+        ],
+      });
 
-    const reply = completion.choices[0]?.message?.content ?? "";
+      return completion.choices[0]?.message?.content ?? "";
+    });
     logChatToDrive("chat", messages, reply);
     return NextResponse.json({
       reply,
