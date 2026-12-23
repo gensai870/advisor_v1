@@ -15,6 +15,10 @@ export const maxDuration = 60;
 const MAX_MESSAGES = 20;
 const MAX_CHARS = 2000;
 
+// 園の登録情報を使った回答には、出どころを添える（協会の見解と区別するため）
+const SOURCE_RULE =
+  "【出どころのルール】園が登録した情報（避難場所・人数・建物など）を回答に使ったときは、回答の最後に「（園の登録情報による）」と必ず書く。使っていないときは書かない。";
+
 // 認証は middleware.ts（ログイン必須）で行う。/api/chat と同じ扱い。
 export async function POST(req: NextRequest) {
   const apiKey = process.env.OPENAI_API_KEY;
@@ -45,7 +49,7 @@ export async function POST(req: NextRequest) {
   try {
     const { text, flags } = await respond({
       messages,
-      system: `${workspace ? `${SYSTEM_PROMPT}\n\n${workspace}` : SYSTEM_PROMPT}\n\n${FORMAT_RULE}`,
+      system: `${workspace ? `${SYSTEM_PROMPT}\n\n${workspace}\n\n${SOURCE_RULE}` : SYSTEM_PROMPT}\n\n${FORMAT_RULE}`,
       complete: async (msgs: any[], { temperature }: { temperature: number }) => {
         const r = await chatCreate(client, { model, messages: msgs, temperature });
         return r.choices[0]?.message?.content ?? "";
