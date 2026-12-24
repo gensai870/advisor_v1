@@ -1,5 +1,6 @@
 import OpenAI from "openai";
 import { retrieve } from "./embeddings";
+import { POSE_RULE, scrubPose } from "./pose-rule";
 
 export type FacilityInput = {
   facilityName: string;
@@ -206,7 +207,7 @@ ${contextText}`;
     max_tokens: 4096,
     response_format: { type: "json_object" },
     messages: [
-      { role: "system", content: SYSTEM_PROMPT },
+      { role: "system", content: `${SYSTEM_PROMPT}\n\n${POSE_RULE}` },
       { role: "user", content: userPrompt },
     ],
   });
@@ -218,6 +219,8 @@ ${contextText}`;
   } catch {
     parsed = {};
   }
+
+  parsed = scrubPose(parsed);
 
   const hazardAssessment: HazardAssessment = {
     disasterType: parsed.hazardAssessment?.disasterType ?? input.disasterTypes[0] ?? "",
