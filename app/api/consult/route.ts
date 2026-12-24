@@ -2,12 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import OpenAI from "openai";
 import { SYSTEM_PROMPT } from "@/lib/knowledge.generated.js";
 import { respond } from "@/lib/respond.js";
+import { isEmergency } from "@/lib/guard.js";
 import { isQuotaError, QUOTA_ERROR_CODE } from "@/lib/openai-errors";
 import { logChatToDrive } from "@/lib/drive-log";
 import { getWorkspaceBlock } from "@/lib/workspace-server";
 import { FORMAT_RULE } from "@/lib/plain-text";
 import { chatCreate } from "@/lib/openai-chat";
 import { resolveModel } from "@/lib/models";
+import { withPoseRule } from "@/lib/pose-rule";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -43,15 +45,22 @@ export async function POST(req: NextRequest) {
   const workspace = await getWorkspaceBlock(messages[messages.length - 1].content);
 
   try {
-    const { text, flags } = await respond({
+    const text = await withPoseRule(
       messages,
-      system: `${workspace ? `${SYSTEM_PROMPT}\n\n${workspace}` : SYSTEM_PROMPT}\n\n${FORMAT_RULE}`,
-      complete: async (msgs: any[], { temperature }: { temperature: number }) => {
-        const r = await chatCreate(client, { model, messages: msgs, temperature });
-        return r.choices[0]?.message?.content ?? "";
+      async (poseRule) => {
+        const { text, flags } = await respond({
+          messages,
+          system: [SYSTEM_PROMPT, workspace, FORMAT_RULE, poseRule].filter(Boolean).join("\n\n"),
+          complete: async (msgs: any[], { temperature }: { temperature: number }) => {
+            const r = await chatCreate(client, { model, messages: msgs, temperature });
+            return r.choices[0]?.message?.content ?? "";
+          },
+        });
+        console.log("[consult]", JSON.stringify(flags)); // 質問本文は記録しない
+        return text;
       },
-    });
-    console.log("[consult]", JSON.stringify(flags)); // 質問本文は記録しない
+      { urgent: isEmergency(messages[messages.length - 1].content) },
+    );
     logChatToDrive("consult", messages, text);
     return NextResponse.json({ reply: text });
   } catch (err: any) {
