@@ -11,7 +11,6 @@ import { resolveModel } from "@/lib/models";
 
 export const runtime = "nodejs";
 
-const CHAT_MODEL = "gpt-4o-mini";
 
 const dir = path.join(process.cwd(), "data", "materials");
 const RULES_MD = fs.readFileSync(path.join(dir, "rules.md"), "utf-8");
@@ -47,7 +46,7 @@ export async function POST(req: NextRequest) {
     const lastUser = [...messages].reverse().find((m) => m.role === "user");
     const workspace = await getWorkspaceBlock(lastUser?.content ?? "");
     const completion = await chatCreate(client, {
-      model: resolveModel(reqModel, CHAT_MODEL),
+      model: resolveModel(reqModel),
       temperature: 0.2,
       messages: [
         { role: "system", content: `${workspace ? `${SYSTEM_PROMPT}\n\n${workspace}` : SYSTEM_PROMPT}\n\n${FORMAT_RULE}` },

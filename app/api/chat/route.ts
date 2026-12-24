@@ -10,7 +10,6 @@ import { resolveModel } from "@/lib/models";
 
 export const runtime = "nodejs";
 
-const CHAT_MODEL = "gpt-4o-mini";
 
 const SYSTEM_PROMPT = `あなたは「NPO法人日本減災教育普及協会」の会員施設（保育・幼児教育施設）向けAIアシスタントです。
 「避難訓練2.0」の考え方・帳票・訓練設計・研修について、会員施設の職員からの質問に答えます。
@@ -102,7 +101,7 @@ export async function POST(req: NextRequest) {
 
     const workspace = await getWorkspaceBlock(lastUserMessage.content);
     const completion = await chatCreate(client, {
-      model: resolveModel(reqModel, CHAT_MODEL),
+      model: resolveModel(reqModel),
       temperature: 0.2,
       messages: [
         { role: "system", content: `${SYSTEM_PROMPT}\n\n${FORMAT_RULE}` },

@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
-import { resolveModel, DEFAULT_MODEL } from "../lib/models.ts";
+import { resolveModel, DEFAULT_MODEL, MODELS } from "../lib/models.ts";
 import { chatCreate } from "../lib/openai-chat.ts";
 
 assert.equal(resolveModel("gpt-6-luna"), "gpt-6-luna");
 assert.equal(resolveModel("evil-model"), DEFAULT_MODEL, "許可外は標準に戻す");
-assert.equal(resolveModel("gpt-5.5-pro"), "gpt-5.5-pro");
+assert.deepEqual(MODELS.map((m) => m.id), ["gpt-6-luna"], "選べるのはlunaだけ");
+// 以前の選択がブラウザに残っていても、lunaで答える
+for (const old of ["gpt-4o-mini", "gpt-5.5", "gpt-5.5-pro", undefined, null]) assert.equal(resolveModel(old), "gpt-6-luna");
 assert.equal(resolveModel("gpt-6.2-sol"), DEFAULT_MODEL, "6系はlunaのみ");
 
 const calls: any[] = [];

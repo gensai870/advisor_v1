@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
   }
 
   const client = new OpenAI({ apiKey });
-  const model = resolveModel(body?.model, process.env.OPENAI_MODEL || "gpt-4o-mini");
+  const model = resolveModel(body?.model);
   // その園が「データ管理」に登録した指示・メモ・資料（その園のチャットにだけ反映）
   const workspace = await getWorkspaceBlock(messages[messages.length - 1].content);
 

@@ -9,7 +9,6 @@ import { resolveModel } from "@/lib/models";
 
 export const runtime = "nodejs";
 
-const CHAT_MODEL = "gpt-4o-mini";
 
 const SYSTEM_PROMPT = `あなたは保育・幼児教育施設の職員向けの、汎用的な相談AIアシスタントです。
 特定のナレッジベースや資料には限定されず、あなた自身の一般的な知識をもとに、保育・幼児教育の現場で役立つ相談（おたより文例、行事の進行、連絡帳の書き方、製作あそびのアイデア、職員研修のヒントなど）に幅広く答えます。
@@ -42,7 +41,7 @@ export async function POST(req: NextRequest) {
     const lastUser = [...messages].reverse().find((m) => m.role === "user");
     const workspace = await getWorkspaceBlock(lastUser?.content ?? "");
     const completion = await chatCreate(client, {
-      model: resolveModel(reqModel, CHAT_MODEL),
+      model: resolveModel(reqModel),
       temperature: 0.4,
       messages: [
         { role: "system", content: `${workspace ? `${SYSTEM_PROMPT}\n\n${workspace}` : SYSTEM_PROMPT}\n\n${FORMAT_RULE}` },
