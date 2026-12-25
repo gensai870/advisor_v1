@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookOpen, FileText, Users, ArrowRight } from "lucide-react";
+import { BookOpen, FileText, ArrowRight } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import { fetchPublishedAnnouncements } from "@/lib/announcements-server";
 import { fmtDate } from "@/lib/announcements";
@@ -23,11 +23,11 @@ const FEATURE_CARDS = [
     desc: "すぐに使えるテンプレート・資料",
   },
   {
-    href: "/age-guide",
-    icon: Users,
+    href: "/chat",
+    icon: RitaIcon,
     bg: "bg-mint",
-    title: "年齢別のポイント",
-    desc: "発達段階に応じた指導のヒント",
+    title: "避難訓練2.0相談チャット",
+    desc: "避難訓練2.0のナレッジをもとに答えます",
   },
   {
     href: "/chat-general",
