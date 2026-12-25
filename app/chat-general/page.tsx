@@ -6,7 +6,7 @@ import { Plus, Paperclip, ArrowUp } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import { toPlainText } from "@/lib/plain-text";
 import ModelPicker, { getSelectedModel } from "@/components/ModelPicker";
-import RitaAvatar from "@/components/RitaAvatar";
+import RobotAvatar from "@/components/RobotAvatar";
 
 type Message = {
   role: "user" | "assistant";
@@ -140,7 +140,7 @@ export default function ChatGeneralPage() {
               {displayMessages.map((m, i) => (
                 <div key={i} className={`flex gap-2 sm:gap-3 ${m.role === "user" ? "flex-row-reverse" : ""}`}>
                   {m.role === "assistant" && (
-                    <RitaAvatar />
+                    <RobotAvatar />
                   )}
                   <div
                     className={`min-w-0 max-w-[calc(100%-2.5rem)] whitespace-pre-wrap break-words rounded-2xl px-3 py-2.5 text-sm leading-relaxed sm:max-w-[80%] sm:px-4 sm:py-3 ${
@@ -176,7 +176,7 @@ export default function ChatGeneralPage() {
 
               {loading && (
                 <div className="flex gap-3">
-                  <RitaAvatar />
+                  <RobotAvatar />
                   <div className="rounded-2xl bg-white px-4 py-3 text-sm text-ink-soft shadow-sm">考え中…</div>
                 </div>
               )}
