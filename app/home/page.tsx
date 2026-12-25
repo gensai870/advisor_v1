@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookOpen, FileText, ArrowRight } from "lucide-react";
+import { BookOpen, FileText, Heart, ArrowRight } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import { fetchPublishedAnnouncements } from "@/lib/announcements-server";
 import { fmtDate } from "@/lib/announcements";
@@ -31,7 +31,7 @@ const FEATURE_CARDS = [
   },
   {
     href: "/chat-general",
-    icon: RitaIcon,
+    icon: Heart,
     bg: "bg-lilac",
     title: "なんでも相談チャット",
     desc: "現場の悩みをAIに相談できます",
