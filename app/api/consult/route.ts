@@ -10,6 +10,7 @@ import { FORMAT_RULE } from "@/lib/plain-text";
 import { chatCreate } from "@/lib/openai-chat";
 import { resolveModel } from "@/lib/models";
 import { withPoseRule } from "@/lib/pose-rule";
+import { DRILL_COUNT_RULE } from "@/lib/safety-facts";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -54,7 +55,7 @@ export async function POST(req: NextRequest) {
       async (poseRule) => {
         const { text, flags } = await respond({
           messages,
-          system: [SYSTEM_PROMPT, workspace, workspace && SOURCE_RULE, FORMAT_RULE, poseRule].filter(Boolean).join("\n\n"),
+          system: [SYSTEM_PROMPT, DRILL_COUNT_RULE, workspace, workspace && SOURCE_RULE, FORMAT_RULE, poseRule].filter(Boolean).join("\n\n"),
           complete: async (msgs: any[], { temperature }: { temperature: number }) => {
             const r = await chatCreate(client, { model, messages: msgs, temperature });
             return r.choices[0]?.message?.content ?? "";

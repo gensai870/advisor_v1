@@ -1,6 +1,6 @@
 // 使い方: npx tsx scripts/test-pose-rule.mts
 import assert from "node:assert/strict";
-import { mentionsDango, isInsectTalk, poseViolations, withPoseRule, scrubPose, POSE_DENIAL, POSE_DENIAL_SHORT } from "../lib/pose-rule";
+import { mentionsDango, isInsectTalk, poseViolations, withPoseRule, scrubPose, POSE_DENIAL, POSE_DENIAL_SHORT, YURETA_EXPERIENCE, asksYuretaExperience } from "../lib/pose-rule";
 import { SYSTEM_PROMPT } from "../lib/knowledge.generated.js";
 import fs from "node:fs";
 
@@ -54,6 +54,40 @@ assert.equal(u.text, `${POSE_DENIAL_SHORT}\n\n頭を守り、棚から離れて�
 const k = await run(["ダンゴムシの観察遊びのねらいは？"], ["ダンゴムシに触れて、生き物に親しみます。ダンゴムシのポーズで地震に備えましょう。"]);
 assert.equal(k.text, "ダンゴムシに触れて、生き物に親しみます。");
 console.log("ok 回答の流れ");
+
+// ユレタマットでの体験だけは案内する。ねらいと「すすめていません」を必ず一緒に出す
+assert.ok(/安定しない/.test(YURETA_EXPERIENCE) && /確認できない/.test(YURETA_EXPERIENCE) && /身を守る姿勢としては、すすめていません/.test(YURETA_EXPERIENCE));
+for (const h of [
+  ["ユレタマットでダンゴムシのポーズを体験させてもいい？"], ["YURETAの上でだんごむしになってみるのはあり？"], ["ゆれたマットでダンゴ虫ポーズをやってみたい"],
+  ["地震体験マットでダンゴムシを試すねらいは？"], ["ﾕﾚﾀでﾀﾞﾝｺﾞﾑｼの体験"], ["ダンゴムシのポーズは？", "ユレタマットの上ならやってもいい？"],
+  ["ユレタでダンゴムシを体験したい", "ダンゴムシの体験のねらいをもう一度教えて"],
+]) {
+  assert.ok(asksYuretaExperience(h), h.join("/"));
+  const hist = h.flatMap((q, i) => (i < h.length - 1 ? [q, "（回答）"] : [q]));
+  for (const a of [...bad, "その姿勢は揺れに強くて役立ちます。大人が立ち会います。"]) {
+    const { text, extra } = await run(hist, [a]);
+    assert.ok(text.startsWith(YURETA_EXPERIENCE), text);
+    const rest = text.slice(YURETA_EXPERIENCE.length);
+    assert.ok(!mentionsDango(rest) && !/役立|有効|選択肢/.test(rest), rest);
+    assert.ok(/必ず大人が立ち会う/.test(extra[0]));
+  }
+}
+// ユレタマットと関係のない聞き方は、今までどおり否定する
+for (const h of [
+  ["だんごむしになって転がるマット遊びをしたいです"], ["ゆれたとき、ダンゴムシでいい？"], ["ユレタらダンゴムシのポーズ？"], ["ダンゴムシのポーズを体験させたい"],
+  ["ユレタマットがないので、体操マットでダンゴムシを体験させたい"], ["ユレタを使わないでダンゴムシの練習をしたい"], ["ユレタではなく床でダンゴムシをやりたい"],
+  ["ユレタでダンゴムシを体験したい", "じゃあ本番の地震もダンゴムシでいい？"],
+]) {
+  assert.ok(!asksYuretaExperience(h), h.join("/"));
+  const hist = h.flatMap((q, i) => (i < h.length - 1 ? [q, "（回答）"] : [q]));
+  const { text } = await run(hist, ["周りを見て、危険から離れます。"]);
+  assert.ok(text.startsWith(POSE_DENIAL), text);
+}
+// ユレタだけの質問では、こちらから持ち出さない。緊急時も体験の案内をしない
+assert.ok(!mentionsDango((await run(["ユレタ体験の進め方は？"], ["事前学習、実践、ふり返りの順に進めます。ダンゴムシのポーズも試します。"])).text));
+assert.ok(!asksYuretaExperience(["ダンゴムシのポーズは？", "ユレタの値段は？"]));
+assert.ok((await run(["揺れてます！ユレタマットの上でダンゴムシでいい？"], ["頭を守り、棚から離れてください。"], { urgent: true })).text.startsWith(POSE_DENIAL_SHORT));
+console.log("ok ユレタマットでの体験");
 
 assert.deepEqual(scrubPose({ a: ["ダンゴムシの姿勢をとる。周りを見る。"], b: { c: "ダンゴムシのポーズ" }, n: 1, z: null }), { a: ["周りを見る。"], b: { c: "要確認" }, n: 1, z: null });
 assert.ok(!mentionsDango(SYSTEM_PROMPT));
